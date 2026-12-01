@@ -1,0 +1,23 @@
+{
+  "name": "ai-standards",
+  "owner": {
+    "name": "Engineering"
+  },
+  "plugins": [
+    {
+      "name": "common",
+      "source": "./plugins/common",
+      "description": "Shared engineering standards"
+    },
+    {
+      "name": "frontend-react-vite",
+      "source": "./plugins/frontend-react-vite",
+      "description": "Frontend engineering standards for React with Vite"
+    },
+    {
+      "name": "backend-dotnet",
+      "source": "./plugins/backend-dotnet",
+      "description": "Backend engineering standards for .NET"
+    }
+  ]
+}

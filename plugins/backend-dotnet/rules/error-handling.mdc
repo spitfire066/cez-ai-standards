@@ -1,0 +1,8 @@
+---
+description: Error handling
+alwaysApply: false
+---
+
+# Error handling
+
+Use consistent error contracts. Avoid exposing internal implementation details.

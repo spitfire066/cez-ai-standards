@@ -1,0 +1,8 @@
+---
+description: Logging
+alwaysApply: false
+---
+
+# Logging
+
+Use structured logging and correlation identifiers when available. Never log secrets or personal data unnecessarily.

@@ -1,0 +1,5 @@
+# Replace example groups and uncomment before use.
+# /plugins/common/ @engineering/platform
+# /plugins/frontend-react-vite/ @engineering/frontend
+# /plugins/backend-dotnet/ @engineering/backend
+# /.cursor-plugin/ @engineering/platform

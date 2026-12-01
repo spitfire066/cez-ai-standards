@@ -1,0 +1,8 @@
+---
+description: Typescript
+alwaysApply: false
+---
+
+# Typescript
+
+Prefer explicit types at boundaries, avoid unnecessary any, and follow project TypeScript configuration.

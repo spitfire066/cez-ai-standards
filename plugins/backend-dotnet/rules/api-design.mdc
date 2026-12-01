@@ -1,0 +1,8 @@
+---
+description: Api design
+alwaysApply: false
+---
+
+# Api design
+
+Follow existing API contracts. Validate inputs and preserve backward compatibility.
