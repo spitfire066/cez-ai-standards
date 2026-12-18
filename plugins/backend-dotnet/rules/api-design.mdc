@@ -1,5 +1,6 @@
 ---
 description: HTTP API — thin controller, async actions, ApiErrorResponse, validation, Swagger
+globs: "**/*{Controller,Endpoint}*.cs"
 alwaysApply: false
 ---
 # API

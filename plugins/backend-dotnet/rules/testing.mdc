@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Tests
 
-Tests belong in the same task as the production change. Cover 80 percent of the new and changed code — that is the Sonar bar for new code. Deleting production code means deleting its tests.
+Tests belong in the same task as the production change. Write them without being asked. Cover 80 percent of the new and changed code. Deleting production code means deleting its tests.
 
 - Copy the test project and mock style already in the solution. Put the file under the folder of the project under test: `Api/`, `Bal/`, `Dal/`, or `Dto/`. NUnit and Moq. `IQueryable` goes through `MockQueryable` (`.BuildMock()`).
 - File `{Type}Tests`. Method `{Method}_{Scenario}_{Expected}`.
@@ -15,4 +15,3 @@ Tests belong in the same task as the production change. Cover 80 percent of the 
 - For a new public method, where it applies: success, empty result, not found, invalid input, exception from a dependency. Add cases until the new code reaches 80 percent.
 - A logger in a test is `NullLogger<T>.Instance`, or a count via `Invocations`. Do not `Verify` `ILogger.Log`.
 - After the edit, run `dotnet test` on the solution test project. `NU1101` on `Cez.ItDje.Nuget.*` is a feed problem, not a code defect.
-- Test must also pass sonar checks.

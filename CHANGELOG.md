@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Backend-dotnet: field names follow the project analyzers and existing code, otherwise `_camelCase`. A missing layer project is proposed and waits for approval. Logging uses placeholders, `IsEnabled` for expensive arguments (CA1873), and `LoggerMessage` when the path is hot or an analyzer requires it (CA1848). Tests are written with the production change. API design attaches to controllers and endpoints, logging to every C# file. A conflict with a project convention is named and asked about. The Sonar rule is removed.
+
 ## 0.2.0
 
 - Backend-dotnet: English rules and skills from internal APIs (půjčovna region order, Sonar, 80 percent test coverage, Mapster, AutoMapper forbidden, changelog updated with the change, solution layout Api / Bal / Dal / Dto / UnitTest, DMN screen rules as the preferred authorization check, Sonar chapter describes how to scan, ask before adding an unknown or commercially licensed package).

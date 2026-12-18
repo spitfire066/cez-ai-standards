@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Solution
 
-One project per layer. Use the project names already in the solution. Do not add a project.
+One project per layer. Use the project names already in the solution. If a layer from the table is missing and the change needs it, propose that project and wait for approval. Do not add a project on your own.
 
 | Project | What goes here |
 |---|---|
