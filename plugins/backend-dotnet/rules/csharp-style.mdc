@@ -1,0 +1,65 @@
+---
+description: C# backend style — regions (Cstors), English identifiers, Czech XML on every member, async, null, changelog in the same task
+globs: "**/*.cs"
+alwaysApply: false
+---
+
+# C# style
+
+New files follow this shape. Do not rewrite an existing file only to reorder regions or rename fields.
+
+## Regions
+
+Every hand-written class, interface, record, and test has all six regions, including empty ones. The name is exactly `Cstors`. No blank line between `#region` and the code, or between the code and `#endregion`.
+
+```csharp
+#region Fields
+#endregion
+
+#region Properties
+#endregion
+
+#region Cstors
+#endregion
+
+#region Public methods
+#endregion
+
+#region Private methods
+#endregion
+
+#region Protected methods
+#endregion
+```
+
+Put a new member in the region for this order. Do not reorder regions that are already in the file.
+
+Do not edit `GeneratedCodes/` or the output of `dotnet ef dbcontext scaffold`, and do not add regions there.
+
+## File shape
+
+- One type per file. File name equals the type name. Namespace equals the folder.
+- Identifiers in English (`OrderService`, `fileName`). XML comments, user-facing messages, and changelog lines are Czech.
+- New fields are `_camelCase` and `readonly`.
+- XML docs on every member — public, protected, and private. Methods need `<summary>`, `<param>`, and `<returns>`. An interface implementation may use `<inheritdoc />` when the interface already documents that member.
+
+```csharp
+/// <summary>
+/// Vrátí výpůjčku podle identifikátoru.
+/// </summary>
+/// <param name="id">Identifikátor výpůjčky.</param>
+/// <returns>Výpůjčka, nebo null pokud neexistuje.</returns>
+private async Task<BorrowingDto?> FindAsync(long id)
+```
+
+## Async and null
+
+- An I/O method is `async Task` / `async Task<T>` and ends with `Async`. Pass `CancellationToken` from the controller down to the database.
+- No `.Result`, `.Wait()`, `async void`, `async` without `await`, or `Task.FromResult` inside an `*Async` method.
+- `ArgumentNullException.ThrowIfNull`. Do not return a collection as null — use `[]`. Null check: `is null`.
+
+A behavior change without tests in the same task is not done.
+
+## Changelog
+
+In the same task, add one Czech sentence to the existing `Changelog.md` or `CHANGELOG.md`, under the version taken from the csproj. Describe the impact of the change. Do not create a second changelog file. Do not record a tests-only edit or a refactor that does not change behavior.

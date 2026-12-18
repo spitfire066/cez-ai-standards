@@ -1,0 +1,34 @@
+---
+description: Authorization via DMN screen rules. How a table is uploaded to the decision service, and that WSO2 ClientId and ClientSecret must be set.
+globs: "**/*Controller*.cs,**/*.dmn,**/appsettings*.json"
+alwaysApply: false
+---
+
+# Authorization
+
+Prefer a DMN decision table over a permission check written in C#. Screen rules are the preferred check for what a user may see or edit. Endpoint entry still uses the Skeleton SDK attribute already on the neighboring controller (`[Permission<string>(...)]`). Do not add a second permission API.
+
+## Screen rule table
+
+Put the `.dmn` file next to the existing tables (`DmnTables/` or the path already in configuration). Copy the neighboring file. A screen-rule table has:
+
+- Input `permission` first (`json`, a list of roles). Test with `list contains(permission, "Role")`.
+- Outputs `elementId`, `isVisible`, `isEditable`, `isRequired`, `abilities`.
+- `hitPolicy` `COLLECT`.
+
+Register the table name in the configuration section the solution already uses (`Application:ScreenRules`, or `DmnTablePath` / `DmnTableId`). Without that entry the evaluator returns nothing. Evaluate through the existing screen-rule action (`GET .../v1/evaluate` with the screen id header). Do not add a parallel endpoint.
+
+## Upload
+
+The API uploads the `.dmn` file to the decision service as multipart `files` on `decision/deployment/create?deploymentName={tableId}`.
+
+- On startup, `Program.cs` calls the existing deploy service (`DeployDmn` / `DeployDmnAsync`) for every table named in configuration.
+- Where the solution has it, an admin can upload one table: `POST ScreenRule/v1/deploy-dmn-table?id={tableId}`.
+
+A missing file is logged and skipped. Do not invent a second uploader.
+
+## Client id and secret
+
+Deployment and evaluation call WSO2 with the client-credentials section the solution already has (`WSO2`, or the Decision-specific section). `TokenEndpoint`, `ClientId`, and `ClientSecret` must all be non-empty. If any is empty, the token handler is not registered, startup deploy is skipped, and the decision service returns 401.
+
+Leave secrets empty in committed `appsettings.json`. Fill them in the environment-specific config. Never hardcode a client id or secret, and never log them.

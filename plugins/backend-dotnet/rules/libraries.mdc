@@ -1,0 +1,44 @@
+---
+description: .NET backend libraries. Mapster, FluentValidation, NLog, EF Core, NUnit, ApiErrorResponse. AutoMapper is forbidden. Ask before adding an unknown or commercially licensed package.
+globs: "**/*.{cs,csproj}"
+alwaysApply: false
+---
+
+# Libraries
+
+Do not guess a version, and do not add a package the solution already has. Do not switch the database provider.
+
+## Ask first
+
+Before adding a package that this solution does not already reference, stop and ask the user when either of these is true:
+
+- It is not already used in our projects, and the publisher is not Microsoft, Telerik, or another well-known trusted source.
+- Its license requires a purchase, or it does not allow free use in a company.
+
+Name the package, the publisher, and the license in the question. Do not add the reference until the user confirms. A package already used in our projects, including `Cez.ItDje.*`, does not need this question.
+
+## Use
+
+| Purpose | Package |
+|---|---|
+| Mapping | `Mapster`, `Mapster.EFCore` |
+| Input validation | `FluentValidation` |
+| Log | `NLog`, `ILogger<T>` |
+| Data | EF Core plus the provider already in the solution |
+| HTTP errors | `Cez.ItDje.Nuget.ApiErrorResponse` |
+| Auth | `Cez.ItDje.Skeleton.BackendDotNet.Sdk.Auth` |
+| OpenAPI | Swashbuckle |
+| Tests | NUnit, Moq, `MockQueryable.Moq`, coverlet |
+| Job | Quartz, only when the solution already has a worker or PlanTask |
+
+Mapping: `entity.Adapt<TDto>()`, `dto.Adapt(entity)`, and in EF `ProjectToType<TDto>(config)`. Matching property names need no profile. Otherwise add an `IRegister` named `{Entity}Profile` in the existing Mapster folder.
+
+Outbound HTTP uses the client the solution already has (`HttpClient` or `Cez.ItDje.Nuget.HttpClientTool`). Read `ClientId` and `ClientSecret` from configuration only.
+
+## Do not add
+
+- **AutoMapper** — the package, `IMapper`, `CreateMap`, `AddAutoMapper`, `ProjectTo`, `MapperConfiguration`, `Profile`, `ForMember`.
+- A custom `*Mapper` or `*MapperFactory` that only calls `Adapt`.
+- MediatR or a new architectural layer.
+- `RestSharp` or `Newtonsoft.Json` when the solution does not already use them. New JSON is `System.Text.Json`.
+
