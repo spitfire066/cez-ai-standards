@@ -1,8 +1,11 @@
 # Changelog
-
 ## 0.3.0
 
 - frontend-react-vite: rule set 3.2.1. Locale files live in `src/i18n/locales/cs/<module>.json`. Rule set 3.2.0 (token optimization without behavior change). Step mechanics moved from always-applied `agent-pipeline.mdc` to the new on-request `pipeline-playbook.mdc`; skill descriptions shortened. The detailed rule change log moved from `rules/project-rules.mdc` to `plugins/frontend-react-vite/CHANGELOG.md`.
+
+## 0.2.1
+
+- Backend-dotnet: field names follow the project analyzers and existing code, otherwise `_camelCase`. A missing layer project is proposed and waits for approval. Logging uses placeholders, `IsEnabled` for expensive arguments (CA1873), and `LoggerMessage` when the path is hot or an analyzer requires it (CA1848). Tests are written with the production change. API design attaches to controllers and endpoints, logging to every C# file. A conflict with a project convention is named and asked about. The Sonar rule is removed.
 
 ## 0.2.0
 

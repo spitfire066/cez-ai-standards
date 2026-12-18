@@ -8,6 +8,8 @@ alwaysApply: false
 
 New files follow this shape. Do not rewrite an existing file only to reorder regions or rename fields.
 
+When this standard conflicts with the project's analyzer configuration, a local rule, or a convention already used in that code, name the conflict and ask before writing. Do not pick a side on your own. Where a rule already says to follow the project, such as field names, do that and do not ask again.
+
 ## Regions
 
 Every hand-written class, interface, record, and test has all six regions, including empty ones. The name is exactly `Cstors`. No blank line between `#region` and the code, or between the code and `#endregion`.
@@ -40,7 +42,7 @@ Do not edit `GeneratedCodes/` or the output of `dotnet ef dbcontext scaffold`, a
 
 - One type per file. File name equals the type name. Namespace equals the folder.
 - Identifiers in English (`OrderService`, `fileName`). XML comments, user-facing messages, and changelog lines are Czech.
-- New fields are `_camelCase` and `readonly`.
+- New fields follow the analyzer rules and the field naming already used in that project. When neither is defined, use `_camelCase` and `readonly`.
 - XML docs on every member — public, protected, and private. Methods need `<summary>`, `<param>`, and `<returns>`. An interface implementation may use `<inheritdoc />` when the interface already documents that member.
 
 ```csharp
@@ -58,7 +60,7 @@ private async Task<BorrowingDto?> FindAsync(long id)
 - No `.Result`, `.Wait()`, `async void`, `async` without `await`, or `Task.FromResult` inside an `*Async` method.
 - `ArgumentNullException.ThrowIfNull`. Do not return a collection as null — use `[]`. Null check: `is null`.
 
-A behavior change without tests in the same task is not done.
+A behavior change is not done until its tests are in the same task. Write them without being asked. Cover 80 percent of the new and changed code. The testing rule has the details.
 
 ## Changelog
 
