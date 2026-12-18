@@ -1,8 +1,0 @@
----
-description: Accessibility
-alwaysApply: false
----
-
-# Accessibility
-
-Use semantic HTML, accessible names, keyboard navigation and visible focus.

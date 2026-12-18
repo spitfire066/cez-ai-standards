@@ -1,0 +1,44 @@
+---
+description: HTTP client, Orval hook usage, request tracing headers, and enum query cache
+globs: src/**/*.ts,src/**/*.tsx,orval*.ts
+alwaysApply: false
+version: 1.6.0
+lastReviewed: 2026-12-18
+---
+
+# API HTTP and tracing headers
+
+## Source of truth for request headers
+
+- `src/api/apiClient.ts` adds on every call:
+  - tracing headers (`x-correlation-id`, `x-source-system`, `x-timestamp`, `x-message-id`) through `applyRequestTracingHeaders` in the request interceptor;
+  - `x-laundry-id`: seeded in `mainApi()`; the interceptor reads localStorage (`readStoredLaundryIdFromStorage`), and `syncRequestLaundryIdHeader` updates it when the laundry changes.
+- `src/api/requestTracingHeaders.ts` is a thin utility for the interceptor and module tests, not a header builder for UI code.
+
+## Orval generation
+
+- OpenAPI marks audit headers as required. `orval.transformer.ts` makes them optional during generation and removes interceptor-owned headers (for example `x-laundry-id`) from the client.
+- The transformer is wired in `orval.config.local.ts` (`input.override.transformer`).
+- After a transformer or swagger change, regenerate with `npm run orval`. Never hand-edit `src/api/generated/**`.
+
+## Calling Orval hooks
+
+- Load data by calling the Orval hook directly in the component (for a grid: in the grid component, with `query.enabled` set from context).
+- Call the hook without a `headers` argument; the interceptor in `mainApi()` fills them. When only `query` options are needed, pass `undefined` as headers: `useLaundryMovementGetReceiptGrid(undefined, { query: { enabled } })`.
+- Client-owned headers (`x-screen-id`) stay required in the contract and are passed explicitly.
+- A wrapper hook in `src/api/hooks/<domain>/` is allowed only when it adds toast, cache invalidation, or navigation. A wrapper that only calls or renames one generated hook is not allowed.
+- Never use `buildRequestTracingHeaders`, `getApiRequestHeaders`, `buildLaundryRequestHeaders`, or hand-built tracing/laundry headers in components or feature hooks, and do not add helpers that copy the interceptor.
+
+## Enum query cache
+
+- Codebook (`/enum`) queries and the laundry list are cached through `queryClient.setQueryDefaults` in `src/api/enumQueryDefaults.ts`: `staleTime` 30 minutes, `gcTime` 24 hours, `refetchOnMount: true`. A fresh query is not refetched on mount; an invalidated one is, including after a laundry switch.
+- `ENUM_QUERY_KEY_GETTERS` is the only list of query key factories that get these defaults. It contains every `/enum` query key getter and `getLaundryGetLaundriesQueryKey`. After `npm run orval`, add each new enum query key getter.
+- Never set `staleTime`, `gcTime`, or `refetchOnMount` on an enum hook call. `query.enabled` and a `query.queryKey` that appends the laundry id stay allowed; prefix defaults still apply.
+- Grids, details, and other business queries use the `QueryClient` defaults.
+
+## Tests
+
+- Tracing: `requestTracingHeaders.test.ts`, `apiClient.test.ts`.
+- Transformer: `orval.transformer.test.ts`.
+- Enum defaults: `enumQueryDefaults.test.ts`.
+- Feature tests mock Orval hooks and expect no `headers` argument, or `undefined` when query options are passed.

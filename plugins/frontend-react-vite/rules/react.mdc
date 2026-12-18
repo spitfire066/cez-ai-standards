@@ -1,8 +1,0 @@
----
-description: React
-alwaysApply: false
----
-
-# React
-
-Follow existing component patterns. Keep rendering pure and avoid unnecessary effects.

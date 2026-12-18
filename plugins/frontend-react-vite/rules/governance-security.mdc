@@ -1,0 +1,40 @@
+---
+description: Governance, accessibility, and security baseline for AI changes
+alwaysApply: true
+version: 1.5.0
+lastReviewed: 2026-12-17
+---
+
+# Governance + Security Baseline
+
+## Rule source of truth
+
+- Keep project AI rules in `.cursor/rules/*.mdc`. Do not keep duplicate rule documents elsewhere.
+- Each topic has one owner rule; other files point to it instead of copying it. The ownership map is in `project-rules.mdc`.
+- When a rule changes, align the related skills in `.cursor/skills` in the same change.
+
+## Accessibility baseline (a11y)
+
+- Every interactive element is keyboard reachable and usable.
+- Prefer semantic structure (headings, lists, buttons, labels) over generic wrappers.
+- Controls have accessible names (`label`, `aria-label`, or `aria-labelledby`).
+- Validation errors are perceivable and connected to their fields.
+- Never remove visible focus state without an accessible replacement.
+
+## Security + privacy baseline
+
+- Never log or expose sensitive data (tokens, credentials, personal identifiers).
+- Validate external inputs (URL params, config, custom payloads) before use.
+- Keep user-facing errors safe; do not leak internals or secrets in UI messages.
+- Do not pass raw backend error payloads to UI notifications or toasts.
+- Never commit secrets (`.env*`, key files, credential dumps).
+- Avoid `dangerouslySetInnerHTML`. If unavoidable, sanitize the HTML first and document the source trust assumptions.
+- Treat rich text, query params, and server-provided display text as untrusted until validated or sanitized.
+
+## Git commit messages
+
+- Format: Conventional Commits `type(scope): subject`. Keep `type` in English as the spec defines (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`, …). Write `subject` and body in Czech.
+  - Example: `fix(laundry-movement): oprava validace data příjmu po změně prádelny`
+- Explain intent ("why"), not only the changed files ("what").
+- Keep the subject concise and specific; no generic "update", "fix stuff", or "changes".
+- Mention rule or governance updates in the subject or body.

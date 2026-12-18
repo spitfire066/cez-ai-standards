@@ -1,0 +1,20 @@
+---
+description: Standard form implementation with React Hook Form and Zod
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+version: 1.2.1
+lastReviewed: 2026-12-16
+---
+
+# Forms and Validation
+
+- Build forms with React Hook Form + `zodResolver`; do not validate manually in submit handlers.
+- Always set `defaultValues` and use `mode: 'all'`.
+- Use `FormProvider` and `CezForm*` components from `@cez-dje/components-react`.
+- Extend Orval-generated Zod schemas instead of duplicating DTO structure by hand.
+- Keep form schema in `useMemo` with `[t]` when messages use translations.
+- For nullish generated fields that are required in UI, prefer `.nullish().refine(...)` to keep DTO compatibility.
+- For form content rendered via header/layout effects, include `formState.errors` in effect dependencies.
+- Submit through `methods.handleSubmit(onValid, onInvalid)` to ensure resolver-based validation runs.
+- Never use `ref` hacks or manual `.safeParse()` / `.parse()` in submit handlers.
+- For complex forms, keep the schema next to the form. Put form state in the owning group's `hooks/` folder (for example `dialog/hooks/`). Use `src/components/<module>/hooks/` only when no single group owns the form. Put the submit mutation wrapper in `src/api/hooks/<domain>/` (`react-architecture.mdc`).

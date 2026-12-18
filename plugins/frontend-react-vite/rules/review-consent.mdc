@@ -1,0 +1,31 @@
+---
+description: Ask the user before running code-review-agent; single owner of the review consent checkpoint
+alwaysApply: true
+version: 1.2.0
+lastReviewed: 2026-12-17
+---
+
+# Code Review Consent
+
+This rule is the only place that defines when to ask about `code-review-agent`. Skills point here and do not repeat it.
+
+## Checkpoint
+
+- Before running `code-review-agent`, ask the user in Czech, for example: `Chceš, abych teď spustil code-review-agent?`
+- Ask before the first completion-style response of any task with code changes, tests, or validation work. A completion-style response states that the work is done or ready ("hotovo", "ready", "můžeš mergnout", or equivalent).
+- Ask once per task, not in every step.
+
+## Who asks
+
+- Fast path: the step that writes the final response (usually `test-agent`; `feature-implementation` when `test-agent` was skipped).
+- Orchestrated flow: `agent-orchestrator`, after `test-agent` passes and before `code-review-agent`. `solution-designer`, `implementation-agent`, and `test-agent` do not ask.
+- The answer holds for the fix loop of the same task. Do not ask again after a rerun.
+
+## Skip the question when
+
+- The user already asked for a review in this chat → run `code-review-agent` without asking.
+- The user opted out of review for the current task → skip the review and record `Review skipped by user` in `Open risks`.
+
+## Missed checkpoint
+
+- A completion-style response without the question breaks this rule. In the next response, say so and ask the question in Czech.

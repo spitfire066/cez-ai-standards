@@ -1,0 +1,49 @@
+---
+description: Core stack and non-negotiable constraints for the frontend
+alwaysApply: true
+version: 1.7.0
+lastReviewed: 2026-12-18
+---
+
+# Core Stack
+
+Hard constraints. Details live in the rule named in brackets.
+
+## Language and components
+
+- TypeScript only (`.ts`/`.tsx`); never add `.js`/`.jsx`.
+- Functional React components with hooks only.
+- UI: `@cez-dje/components-react` first. Check `ds-storybook-mcp` before adding a new UI element. Use raw Kendo or HTML only when DS has no suitable component (fallback in `agent-pipeline.mdc`).
+- Grids use `CezDataGrid` (`react-architecture.mdc`).
+- Styling: no inline `style` for static UI; use classes as defined in `react-architecture.mdc` → Styling.
+
+## Text and language
+
+- All user-visible text uses i18n keys in the Czech (`cs`) locale. Never hardcode labels or messages.
+- Key style: `feature.subSection.labelName` with `camelCase` segments.
+- Locale files: `src/i18n/locales/<module>.json`, one JSON file per module.
+  - Add a key to the file of the module that owns the text. Search the existing files first and reuse a key that already says the same thing.
+  - A new module gets a new `<module>.json`, registered the same way as the existing files.
+- Source code comments in Czech.
+
+## Data and API
+
+- Server API calls use Orval-generated hooks. Only an endpoint without a generated hook may use `@cez-dje/axios-base-api`. Never use `fetch`.
+- Never edit generated API files (`src/api/generated/**`).
+- Call Orval hooks without audit headers; `apiClient` and `orval.transformer.ts` own them (`api-http-tracing.mdc`).
+- Enum and laundry-list queries take cache options from `src/api/enumQueryDefaults.ts`. Never set `staleTime` on those calls (`api-http-tracing.mdc`).
+- Server state stays in React Query; do not mirror it in `useState`.
+
+## Routing and auth
+
+- TanStack Router file-based routing. Never edit `src/routeTree.gen.ts` (`routing-testing.mdc`).
+- Auth flows only through `@cez-dje/mepas`; no manual token or session logic.
+
+## Structure
+
+- Hooks by role, and UI groups (`grid`, `dialog`, `dashboard`, and the same kind) in role folders with their hooks in `<role>/hooks/` (`react-architecture.mdc`).
+
+## Accessibility and security
+
+- Keyboard support, semantic markup, labels for controls, visible focus (`governance-security.mdc`).
+- Never log sensitive data (tokens, credentials, personal identifiers).

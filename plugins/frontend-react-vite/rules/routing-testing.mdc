@@ -1,0 +1,28 @@
+---
+description: Routing, navigation, and testing guardrails
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+version: 1.5.0
+lastReviewed: 2026-12-18
+---
+
+# Routing and Testing
+
+## Routing and navigation
+
+- Follow TanStack Router file-based routing in `src/routes`.
+- Never edit `src/routeTree.gen.ts`. The TanStack Router Vite plugin regenerates it on `npm run dev` and `npm run build`. After adding, renaming, or removing a route file, regenerate it before `npm run lint-tsc`, or the type check fails on the stale tree.
+- Update navigation in `src/MenuItem.ts` only.
+- Every menu item label uses an i18n key in the owning module's locale file (`core-stack.mdc`); no hardcoded menu text.
+- Keep route-level error handling aligned with `RouterLayout.tsx`. Do not add custom error boundaries when `RouterLayout.tsx` covers the case.
+- Any routing or menu change runs the orchestrated flow (`agent-pipeline.mdc`).
+
+## Testing
+
+- Use Vitest + React Testing Library; no Jest or Enzyme patterns.
+- Put tests in `__tests__` next to the source they cover, including `src/api/hooks/<domain>/__tests__`, `src/components/<module>/hooks/__tests__`, `<role>/__tests__`, and `<role>/hooks/__tests__`.
+- Test behavior (validation, loading, error, conditional rendering), not implementation details.
+- Do not add tests for generated Orval code.
+- Coverage thresholds are 80% for statements, branches, functions, and lines. A change must not drop the project below them; changed logic gets its own tests.
+- Commands and evidence order: `agent-pipeline.mdc` → Validation evidence.
+- For large grid datasets, prefer server-side paging and filtering through React Query.

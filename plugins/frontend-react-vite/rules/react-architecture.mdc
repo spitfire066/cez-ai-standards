@@ -1,0 +1,63 @@
+---
+description: React architecture, file placement, styling, and code quality conventions
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+version: 1.7.0
+lastReviewed: 2026-12-17
+---
+
+# React Architecture
+
+## Module placement
+
+- Keep feature UI in `src/components/<module>/...`, not in `src/pages`.
+- Keep feature types and schemas in `src/components/<module>/...`.
+- Put typed mock data in `src/mocks/<module>/...`; never inline mock payloads in pages.
+- Pieces shared by more than one feature stay in a shared module (`src/components/dialog/`, `src/components/common-form/`, `src/shared/lib/ui/grid/`).
+
+## Hooks by role
+
+- Orval wrappers that add toast, cache invalidation, or navigation: `src/api/hooks/<domain>/`. A wrapper that only renames one generated hook is not allowed (`api-http-tracing.mdc`).
+- Hooks used by one UI group: that group's `<role>/hooks/`.
+- Form state and other module UI hooks that no single group owns: `src/components/<module>/hooks/`.
+- Cross-module UI hooks (selection, storage, scanner): `src/hooks/`.
+- Never put an Orval query or mutation wrapper in `src/components` or `src/hooks`.
+
+## UI groups (role folders)
+
+- A cohesive UI group (grid, dialog, dashboard, and any section with its own components and hooks) lives in a folder named after its role: `grid`, `dialog`, `dashboard`. Do not name the folder after one component (`items-grid`).
+- Path: `src/components/<module>/<role>/` or `src/components/<module>/<feature>/<role>/`.
+- The group's components stay in that folder; hooks used only by the group stay in `<role>/hooks/`, never in the parent module's `hooks/`.
+- Private pieces stay beside the group (`cells/`, `helpers/`, fields, skeleton).
+
+## Grids
+
+- Build a grid with `CezDataGrid`. Call the Orval query hook in the grid component (`api-http-tracing.mdc`).
+- Enum columns take their style (color, fillMode, displayText) from the enum endpoint, never from `style` on the grid row:
+  - A `chip` column uses `useEnumApiGridChipConfig`. The same chips feed the set filter.
+  - A custom cell (more chips, icon) looks up the chip with `findEnumChip` and renders it with `EnumGridChip`.
+  - The row only provides the enum name. When the name is missing from the enum, the default gray outline chip is used.
+
+## Styling
+
+- No inline `style={{ ... }}` for layout or appearance. Exception: values no class can express (for example sizes computed from data), with a Czech comment giving the reason.
+- Layout and spacing: Kendo utility classes (`k-d-flex`, `k-flex-col`, `k-gap-*`, …). Use Tailwind only where Kendo has no equivalent utility.
+- Component-specific styling: module SCSS in `src/assets/styles/` (for example `laundryDropdown.scss`, `loader/ScreenLoader.scss`).
+
+## Decomposition
+
+- When a component grows large, split rendering and business logic into subcomponents and custom hooks.
+- Keep UI rendering separate from data transformation and fetching logic.
+- Keep functions small and single-purpose; prefer explicit code to clever abstractions.
+- Avoid inline object/array props in JSX for frequently re-rendered components.
+
+## Exports and typing
+
+- Prefer named exports. Expose only the public API through feature `index.ts` barrels; do not export private helpers.
+- Avoid `any`; use explicit interfaces/types, or `unknown` with type guards.
+
+## Tests and hygiene
+
+- Tests live in `__tests__` next to the hook or component they cover, including `<role>/__tests__` and `<role>/hooks/__tests__`.
+- All code comments in Czech.
+- No commented-out code or debug `console.log` in production changes.
