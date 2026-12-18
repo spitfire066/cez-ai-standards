@@ -1,4 +1,9 @@
 # Changelog
+
+## 0.3.1
+
+- Removed the `common` plugin, including its rules and skills. It only held placeholder content.
+
 ## 0.3.0
 
 - frontend-react-vite: rule set 3.2.1. Locale files live in `src/i18n/locales/cs/<module>.json`. Rule set 3.2.0 (token optimization without behavior change). Step mechanics moved from always-applied `agent-pipeline.mdc` to the new on-request `pipeline-playbook.mdc`; skill descriptions shortened. The detailed rule change log moved from `rules/project-rules.mdc` to `plugins/frontend-react-vite/CHANGELOG.md`.

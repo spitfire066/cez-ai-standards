@@ -1,8 +1,0 @@
----
-description: Clean code
-alwaysApply: true
----
-
-# Clean code
-
-Prefer clear names, small cohesive functions and explicit error handling. Follow existing project conventions.
