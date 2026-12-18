@@ -1,7 +1,7 @@
 ---
 name: solution-designer
-description: Designs the implementation approach for a non-trivial frontend task before coding, with a file-level plan, risks, and acceptance criteria. Use as step 1 of agent-orchestrator, or when a task needs architecture decisions before implementation.
-version: 1.6.0
+description: Step 1 of agent-orchestrator: file-level design, risks, and acceptance criteria before coding.
+version: 1.7.1
 lastReviewed: 2026-12-18
 ---
 
@@ -13,14 +13,14 @@ Produce a plan that `implementation-agent` can follow without guessing.
 
 ## Output format
 
-1. `Agent runtime` and the mandatory handoff sections (`agent-pipeline.mdc` → Handoff contract).
+1. Runtime lines and handoff sections (`pipeline-playbook.mdc`).
 2. Design details:
    - `Problem framing`
    - `Flow check`: which orchestrated criteria the task meets. If none applies, say so; the orchestrator asks the user.
    - `Proposed approach`
    - `Files to change`: path, new or edit, purpose.
    - `Domain skills to apply`: `route-menu-integration`, `rhf-zod-form`, or none.
-   - `i18n keys`: new keys with proposed names (`feature.subSection.labelName`) and their target file `src/i18n/locales/<module>.json`.
+   - `i18n keys`: new keys with proposed names (`feature.subSection.labelName`) and their target file `src/i18n/locales/cs/<module>.json`.
    - `Tests`: test files to add or update.
    - `Acceptance criteria`: each one verifiable by a test or a check.
    - `Risks and mitigations`
@@ -29,7 +29,7 @@ Produce a plan that `implementation-agent` can follow without guessing.
 ## Design checklist
 
 - Placement: feature UI in `src/components/<module>`; hooks and UI groups per `react-architecture.mdc`.
-- DS components before Kendo/HTML (check `ds-storybook-mcp`; fallback in `agent-pipeline.mdc`).
+- DS components before Kendo/HTML (check `ds-storybook-mcp`; fallback in `pipeline-playbook.mdc`).
 - Data flow: Orval hook directly in the component; a wrapper in `src/api/hooks/<domain>/` only for toast, invalidation, or navigation; each new enum query key getter registered in `src/api/enumQueryDefaults.ts` (`api-http-tracing.mdc`).
 - Generated files that must stay untouched.
 

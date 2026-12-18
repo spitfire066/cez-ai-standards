@@ -1,13 +1,13 @@
 ---
 name: agent-orchestrator
-description: Runs the four-step delivery pipeline (design, implementation, testing, review) for non-trivial frontend tasks. Use when a task meets an orchestrated criterion in agent-pipeline.mdc (more than 5 files, routing/menu, cross-module rules, new API or state flow, security-sensitive) or the user asks for end-to-end delivery with specialized agents.
-version: 2.0.0
-lastReviewed: 2026-12-17
+description: Runs the orchestrated flow (design, implementation, testing, review) for non-trivial frontend tasks as classified in agent-pipeline.mdc.
+version: 2.1.0
+lastReviewed: 2026-12-18
 ---
 
 # Agent Orchestrator
 
-Orchestration only. Task classification, precedence, handoff format, and evidence live in `agent-pipeline.mdc`; review consent lives in `review-consent.mdc`.
+Orchestration only. Classification, precedence, and evidence live in `agent-pipeline.mdc`; runtime line and handoff format in `pipeline-playbook.mdc`; review consent lives in `review-consent.mdc`.
 
 ## Entry check
 
@@ -47,9 +47,9 @@ Pass these to `solution-designer` and `implementation-agent` when the scope matc
 
 ## Every step
 
-- Pass the full handoff of each step to the next one.
-- Each step prints its own `Agent runtime`; the orchestrator adds none.
-- DS Storybook unavailable: enforce the fallback in `agent-pipeline.mdc` and require a note in `Open risks`.
+- Pass the next step only the compact handoff defined in `pipeline-playbook.mdc` → Handoff sections.
+- Each step prints its own runtime lines; the orchestrator adds none.
+- DS Storybook unavailable: enforce the fallback in `pipeline-playbook.mdc` and require a note in `Open risks`.
 - If ambiguity blocks progress, stop and ask the user.
 
 ## Exit states

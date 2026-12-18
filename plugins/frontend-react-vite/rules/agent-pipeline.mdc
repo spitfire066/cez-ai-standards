@@ -1,35 +1,31 @@
 ---
-description: Multi-agent delivery pipeline, task classification, rule precedence, handoff and evidence contract
+description: Rule precedence, task classification, test gate, and validation evidence for every implementation task
 alwaysApply: true
-version: 2.0.0
-lastReviewed: 2026-12-17
+version: 3.0.0
+lastReviewed: 2026-12-18
 ---
 
 # Agent Pipeline
 
-This rule is the single source of truth for rule precedence, task classification, test ownership, the handoff contract, the `Agent runtime` trace, and validation evidence. Skills point to these sections and do not copy them.
-
-Pure Q&A, lookups, and explanations do not run the pipeline. The other rules still apply to them.
+Owns rule precedence, task classification, the test gate, and validation evidence. Step mechanics (runtime line, handoff sections, decision examples, DS fallback) are in `pipeline-playbook.mdc`; every pipeline step reads it first. Pure Q&A and lookups skip the pipeline; the other rules still apply.
 
 ## Rule precedence
 
-When rules or skills conflict, the higher entry wins. If a conflict stays unresolved, follow the stricter constraint and record it in `Open risks`.
+The higher entry wins. If a conflict stays unresolved, follow the stricter constraint and record it in `Open risks`.
 
 1. `core-stack.mdc`
 2. `governance-security.mdc`
-3. `agent-pipeline.mdc` (this rule)
+3. `agent-pipeline.mdc`, `pipeline-playbook.mdc`
 4. `review-consent.mdc`
 5. Domain rules: `forms-validation.mdc`, `routing-testing.mdc`, `react-architecture.mdc`, `api-http-tracing.mdc`
 6. Skills in `.cursor/skills/*`
-7. `project-rules.mdc` (index only)
+7. `project-rules.mdc` (index)
 
 ## Task classification
 
-Count changed production files under `src/`. Do not count tests (`__tests__`), mocks (`src/mocks`), i18n resource files, or generated files.
+Count changed production files under `src/`; do not count tests, mocks, i18n files, or generated files.
 
-### Orchestrated flow (non-trivial)
-
-Use it when at least one is true:
+Use the orchestrated flow (`agent-orchestrator`) when at least one is true:
 
 - more than 5 production files change
 - routing, menu, or navigation behavior changes
@@ -38,93 +34,22 @@ Use it when at least one is true:
 - a refactor carries cross-module regression risk
 - auth- or security-sensitive behavior changes
 
-Flow: `agent-orchestrator` runs `solution-designer` → `implementation-agent` → `test-agent` → `code-review-agent`.
+Otherwise use the fast path: `feature-implementation` → `test-agent` → review consent. With 3–5 files, write a short file plan into `Assumptions` first. If an orchestrated criterion appears mid-task, switch and pass the work done so far to `solution-designer`.
 
-### Fast path
+## Test gate and ownership
 
-Every task that meets none of the criteria above.
-
-Flow: `feature-implementation` → `test-agent` (when runtime behavior changes) → review consent (`review-consent.mdc`).
-
-- With 3–5 production files, write a short file-level plan into `Assumptions` before coding.
-- If an orchestrated criterion appears during the work, stop and switch to the orchestrated flow. Pass the work done so far to `solution-designer` as input.
-
-### Decision examples
-
-| Change | Flow | Why |
-|---|---|---|
-| Text or i18n key fix in one component | Fast path | Local, no behavior change |
-| UI tweak in 2–3 files of one module | Fast path | No routing, API, auth, or cross-module impact |
-| New dialog with a form in one module (4 files) | Fast path + plan | Local; no orchestrated criterion |
-| New route or menu entry | Orchestrated | Navigation regression risk |
-| Shared validation used by several modules | Orchestrated | Cross-module business rule |
-| New API integration with caching or state changes | Orchestrated | State-flow risk |
-| Change in permission checks or session handling | Orchestrated | Security-sensitive |
-
-## Test-agent gate
-
-- Every change that modifies runtime behavior goes through `test-agent`, in both flows.
-- Runtime behavior: UI interaction, notifications/toasts, persistence (localStorage, sessionStorage), validation, data mapping, side effects.
-- Only non-behavioral edits (wording-only i18n text, comments) may skip `test-agent`. Record the reason in `Open risks`.
-
-## Test ownership
-
-- The implementation step keeps the existing suite green: it updates tests that the change breaks.
-- `test-agent` owns new focused tests for the changed behavior and its edge cases, and runs the validation evidence.
-
-## Handoff contract
-
-Every pipeline step returns these sections with exactly these names, before any agent-specific sections:
-
-```markdown
-Agent runtime:
-- Agent: <agent or skill name>
-- Lifecycle: starting | completed
-- Rules in use: <rules that apply to this step, ordered by precedence above>
-- Primary rule: <highest-precedence rule that constrained the step's main decision>
-
-Scope handled:
-- ...
-
-Assumptions:
-- ...
-
-Output artifacts:
-- ...
-
-Open risks:
-- ...
-```
-
-- Print `Agent runtime` with `Lifecycle: starting` when the step begins and again with `Lifecycle: completed` at its end. At start, `Primary rule` is the expected one; at completion, the one actually applied.
-- The next step reads the previous handoff and either resolves each open risk or keeps it open with a reason.
-- Fast-path steps use the same trace.
+- Every runtime behavior change (UI interaction, toasts, persistence, validation, data mapping, side effects) goes through `test-agent`. Only non-behavioral edits (wording-only i18n, comments) may skip it, with the reason in `Open risks`.
+- The implementation step updates existing tests that the change breaks. `test-agent` owns new focused tests and runs the evidence.
 
 ## Validation evidence
 
-Implementation, test, and review steps include a section `Executed checks` with the exact command strings, in this order:
+Implementation, test, and review steps list the exact commands in `Executed checks`, in this order:
 
-1. Targeted tests for the touched behavior: `npm run test -- --run <path or pattern>` (single run, no watch mode).
-2. Lint for the affected scope: `npm run lint:check -- <paths>`.
-3. Type check: `npm run lint-tsc`.
+1. `npm run test -- --run <path or pattern>` (single run, no watch mode)
+2. `npm run lint:check -- <paths>`
+3. `npm run lint-tsc`
 
-- When behavior changed, the evidence includes at least one targeted Vitest command run by `test-agent`.
-- A skipped check needs its reason in `Open risks`.
-- If the environment needs another order or command, report the exact strings and the reason.
-
-### Repository safety
-
-- `npm run lint` runs `biome check --write` and rewrites files. Never run it automatically. Run it only when the user asks for formatting or write-fixes.
-
-## Project constraints for all agents
-
+- A behavior change needs at least one targeted Vitest command run by `test-agent`.
+- A skipped check or a different command needs its reason in `Open risks`.
+- Never run `npm run lint` automatically: it runs `biome check --write` and rewrites files. Run it only on explicit user request.
 - Never edit generated files (`src/routeTree.gen.ts`, `src/api/generated/**`).
-- DS-first UI and i18n keys for all user-visible text (`core-stack.mdc`).
-
-## DS Storybook unavailable fallback
-
-When `ds-storybook-mcp` is unavailable, decide in this order:
-
-1. An existing `@cez-dje/components-react` pattern for the same use case exists in the repo → reuse it and record the reference path(s) in `Open risks`.
-2. No DS pattern exists, and a Kendo/plain fallback is local and low-risk → use the minimal fallback for this scope, mark it temporary, and record a replacement candidate in `Open risks`.
-3. The fallback needs a broader design decision (new complex UI pattern, cross-module impact) → stop and ask the user.

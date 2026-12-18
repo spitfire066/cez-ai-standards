@@ -1,0 +1,57 @@
+---
+description: Pipeline step mechanics - Agent runtime line, handoff sections, decision examples, DS Storybook fallback. Read at the start of every pipeline step (feature-implementation, agent-orchestrator, solution-designer, implementation-agent, test-agent, code-review-agent).
+alwaysApply: false
+version: 1.0.0
+lastReviewed: 2026-12-18
+---
+
+# Pipeline Playbook
+
+## Agent runtime
+
+Each step prints one line when it starts and one when it ends:
+
+```text
+Runtime: <agent> · starting · primary: <expected rule>
+Runtime: <agent> · completed · primary: <rule actually applied>[ · extra: <rules or skills beyond the default set>]
+```
+
+- The default set (always-applied rules plus domain rules attached by globs) is not listed. List only extras, such as a domain skill or a rule read on request.
+- Fast-path steps print the same lines.
+
+## Handoff sections
+
+Every step ends with these four sections, with exactly these names, before its agent-specific sections:
+
+- `Scope handled`
+- `Assumptions`
+- `Output artifacts`
+- `Open risks`
+
+Keep them compact:
+
+- Bullets only; no prose recap of earlier steps.
+- Write only what this step added or changed. For an unchanged section, write `unchanged (<previous step>)`.
+- Mark each open risk from the previous step as resolved, or keep it with a reason.
+
+The orchestrator passes the next step only: the previous step's four handoff sections, `Files changed`, `Executed checks`, and the design's `Files to change` and `Acceptance criteria`. It does not copy whole earlier outputs.
+
+## Decision examples
+
+| Change | Flow | Why |
+|---|---|---|
+| Text or i18n key fix in one component | Fast path | Local, no behavior change |
+| UI tweak in 2–3 files of one module | Fast path | No routing, API, auth, or cross-module impact |
+| New dialog with a form in one module (4 files) | Fast path + plan | Local; no orchestrated criterion |
+| New route or menu entry | Orchestrated | Navigation regression risk |
+| Shared validation used by several modules | Orchestrated | Cross-module business rule |
+| New API integration with caching or state changes | Orchestrated | State-flow risk |
+| Change in permission checks or session handling | Orchestrated | Security-sensitive |
+
+## DS Storybook unavailable fallback
+
+When `ds-storybook-mcp` is unavailable, decide in this order:
+
+1. An existing `@cez-dje/components-react` pattern for the same use case exists in the repo → reuse it and record the reference path(s) in `Open risks`.
+2. No DS pattern exists, and a Kendo/plain fallback is local and low-risk → use the minimal fallback for this scope, mark it temporary, and record a replacement candidate in `Open risks`.
+3. The fallback needs a broader design decision (new complex UI pattern, cross-module impact) → stop and ask the user.

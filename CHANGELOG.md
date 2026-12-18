@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- frontend-react-vite: rule set 3.2.1. Locale files live in `src/i18n/locales/cs/<module>.json`. Rule set 3.2.0 (token optimization without behavior change). Step mechanics moved from always-applied `agent-pipeline.mdc` to the new on-request `pipeline-playbook.mdc`; skill descriptions shortened. The detailed rule change log moved from `rules/project-rules.mdc` to `plugins/frontend-react-vite/CHANGELOG.md`.
+
 ## 0.2.0
 
 - Backend-dotnet: English rules and skills from internal APIs (půjčovna region order, Sonar, 80 percent test coverage, Mapster, AutoMapper forbidden, changelog updated with the change, solution layout Api / Bal / Dal / Dto / UnitTest, DMN screen rules as the preferred authorization check, Sonar chapter describes how to scan, ask before adding an unknown or commercially licensed package).

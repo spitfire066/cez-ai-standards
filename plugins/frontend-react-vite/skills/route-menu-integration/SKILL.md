@@ -1,7 +1,7 @@
 ---
 name: route-menu-integration
-description: Adds or updates routes and navigation entries with TanStack Router file-based routing and MenuItem updates. Use when a task introduces or changes a route, section, or menu item; runs inside the orchestrated flow (solution-designer and implementation-agent).
-version: 1.4.0
+description: Route and menu checklist (TanStack Router, MenuItem.ts). Use when adding or changing a route, section, or menu item.
+version: 1.5.1
 lastReviewed: 2026-12-18
 ---
 
@@ -18,7 +18,7 @@ Checklist for routing work. Hard constraints are in `routing-testing.mdc` and `c
 1. Add or update route files under `src/routes`.
 2. Keep the route component thin; put the UI in `src/components/<module>`.
 3. Update `src/MenuItem.ts` for navigation changes.
-4. Add the i18n key for the menu label to `src/i18n/locales/<module>.json`.
+4. Add the i18n key for the menu label to `src/i18n/locales/cs/<module>.json`.
 5. Keep route-level error handling on the `RouterLayout.tsx` pattern.
 6. Regenerate `src/routeTree.gen.ts` through the TanStack Router Vite plugin (`npm run dev` or `npm run build`) before running `npm run lint-tsc`. Never hand-edit it; it is not part of the evidence commands, so list the regeneration in `Executed checks`.
 7. List route and menu tests for `test-agent` (route renders, menu item visible with its translated label).

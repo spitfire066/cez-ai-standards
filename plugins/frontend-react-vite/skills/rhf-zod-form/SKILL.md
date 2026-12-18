@@ -1,8 +1,8 @@
 ---
 name: rhf-zod-form
-description: Builds or refactors forms with React Hook Form, zodResolver, and CezForm components. Use when a task creates or changes a form, its validation schema, or submit behavior; runs inside feature-implementation or implementation-agent.
-version: 1.3.0
-lastReviewed: 2026-12-17
+description: Form workflow with React Hook Form, zodResolver, and CezForm fields. Use when creating or changing a form, schema, or submit.
+version: 1.4.0
+lastReviewed: 2026-12-18
 ---
 
 # RHF + Zod Form

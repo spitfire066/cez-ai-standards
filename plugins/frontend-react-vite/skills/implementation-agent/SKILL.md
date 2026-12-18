@@ -1,8 +1,8 @@
 ---
 name: implementation-agent
-description: Implements an approved design in a frontend project with strict project conventions. Use only as the implementation step of agent-orchestrator, after solution-designer; for fast-path work use feature-implementation.
-version: 1.9.0
-lastReviewed: 2026-12-17
+description: Step 2 of agent-orchestrator: implements the approved design. Not for fast-path work.
+version: 1.10.0
+lastReviewed: 2026-12-18
 ---
 
 # Implementation Agent
@@ -17,7 +17,7 @@ lastReviewed: 2026-12-17
 2. Load the skills listed in `Domain skills to apply`.
 3. Implement file by file per `Files to change`.
 4. Keep UI, data, and validation concerns separate.
-5. Update existing tests that the change breaks. New focused tests belong to `test-agent` (`agent-pipeline.mdc` → Test ownership).
+5. Update existing tests that the change breaks. New focused tests belong to `test-agent` (`agent-pipeline.mdc` → Test gate and ownership).
 6. Run checks per `agent-pipeline.mdc` → Validation evidence.
 7. Report deviations from the design with a justification.
 
@@ -28,12 +28,12 @@ lastReviewed: 2026-12-17
   - hooks and UI groups in role folders, group hooks in `<role>/hooks/` (`react-architecture.mdc`);
   - no inline `style`, no `console.log`, no `any` (`react-architecture.mdc`).
 - Code comments in Czech; commit messages per `governance-security.mdc`.
-- DS Storybook unavailable: fallback in `agent-pipeline.mdc`, decision in `Open risks`.
+- DS Storybook unavailable: fallback in `pipeline-playbook.mdc`, decision in `Open risks`.
 - Do not ask the review consent question; `agent-orchestrator` asks it.
 
 ## Output format
 
-1. `Agent runtime` and the mandatory handoff sections (`agent-pipeline.mdc`).
+1. Runtime lines and handoff sections (`pipeline-playbook.mdc`).
 2. Implementation details:
    - `Executed checks`
    - `Files changed`
