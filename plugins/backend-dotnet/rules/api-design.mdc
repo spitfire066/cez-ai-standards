@@ -1,8 +1,12 @@
 ---
-description: Api design
+description: HTTP API — thin controller, async actions, ApiErrorResponse, validation, Swagger
 alwaysApply: false
 ---
+# API
 
-# Api design
-
-Follow existing API contracts. Validate inputs and preserve backward compatibility.
+- An action only delegates to a service. An async action name ends with `Async`.
+- For errors use nuget package `Cez.ItDje.Nuget.ApiErrorResponse`
+- For validation use FluentValidation.
+- For mapping use Mapster.
+- A public endpoint is `[AllowAnonymous]`. Otherwise use auth from the Skeleton SDK. Screen and permission checks go through a DMN table — see the authorization rule. Copy the route and the base class from a neighboring controller.
+- `[SwaggerResponse]` / `ProducesResponseType` text is Czech. The error type is `ApiError` when the project uses it.

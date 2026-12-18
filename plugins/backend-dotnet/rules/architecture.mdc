@@ -1,0 +1,37 @@
+---
+description: .NET solution layout — Api, Bal, Dal, Dto, tests — plus call flow and EF queries
+globs: "**/*.cs"
+alwaysApply: false
+---
+
+# Solution
+
+One project per layer. Use the project names already in the solution. Do not add a project.
+
+| Project | What goes here |
+|---|---|
+| `Api` | Host, `Program.cs`, controllers, middleware, filters, auth, OpenAPI. No business rules. |
+| `Bal` | Services, validators, Mapster profiles. Facades only when this solution already has them. |
+| `Dal` | `DbContext`, entities, EF configuration, repositories. No HTTP and no client DTO. |
+| `Dto` | Request and response POCOs (`{Entity}Dto`, `{Entity}CreateDto`, `{Entity}UpdateDto`). No EF and no services. The project may be named `Bal.Dto`. |
+| `UnitTest` | NUnit tests. The folder mirrors the project under test: `Api/`, `Bal/`, `Dal/`, `Dto/`. The project may be named `UnitTests` or `Api.Test`. |
+| `PlanTask` | Quartz worker.|
+| `Helper` | Shared utilities.|
+
+`Dal` does not reference `Api` or `Bal`. `Dto` does not reference `Bal` or `Dal`. A new type goes next to the neighboring type of the same kind.
+
+## Call flow
+
+Check first whether the solution has a Facade.
+
+- With a Facade: `Controller → Service → Facade → Repository → DbContext`.
+- Without a Facade: `Controller → Service → Repository`. Do not add a Facade to that solution.
+
+A controller injects only a service. No business logic and no `DbContext` in the controller. A service does not return `IActionResult`. A repository filters, sorts, and projects.
+
+## EF
+
+- Reads use `AsNoTracking()` or `noTracking: true`.
+- Filter on `IQueryable`. Call `ToList()` / `ToListAsync()` only after the filter.
+- Project with `ProjectToType<TDto>` or `Select`.
+- Several writes in one operation share one transaction around `SaveChangesAsync`.

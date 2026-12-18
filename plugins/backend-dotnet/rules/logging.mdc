@@ -1,8 +1,17 @@
 ---
-description: Logging
+description: Structured NLog and ILogger logging — IsEnabled, placeholders, no secrets. Load when writing logs.
 alwaysApply: false
 ---
 
 # Logging
 
-Use structured logging and correlation identifiers when available. Never log secrets or personal data unnecessarily.
+Use `ILogger<T>` / NLog. Guard the call with `IsEnabled` and use a placeholder - this is for sonar requirement:
+
+```csharp
+if (logger.IsEnabled(LogLevel.Warning))
+{
+    logger.LogWarning("Skip {Code}", code);
+}
+```
+
+Interpolation, `ToString()`, and LINQ in a log argument are Sonar CA1848 / S2629. Do not log a token, a password, a connection string, or a personal identifier (kpjm is exception) unless it is required for diagnosis and approved.

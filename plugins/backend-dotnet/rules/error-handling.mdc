@@ -1,8 +1,21 @@
 ---
-description: Error handling
+description: API errors via ApiErrorResponse — NotFound, validation, conflict. No stack trace to the client and no swallowed exceptions.
+globs: "**/*{Controller,Service,Facade}*.cs"
 alwaysApply: false
 ---
 
-# Error handling
+# Errors
 
-Use consistent error contracts. Avoid exposing internal implementation details.
+Use nuget for error handling `Cez.ItDje.Nuget.ApiErrorResponse`, return `Result.Fail(Error.…)`:
+
+| Situation | Helper |
+|---|---|
+| Input validation | `Error.ValidationFailed` |
+| Business rule | `Error.BusinessValidationFailed` |
+| Not found | `Error.NotFound` |
+| Conflict | `Error.Conflict` |
+| Not allowed | `Error.Forbidden` |
+
+What the package cannot express stays on the ASP.NET helper the project already uses (`BadRequest()`).
+
+Do not swallow an exception, and do not catch it in a controller only to log it — the global handler does that. The client does not receive a stack trace, SQL, or a secret. Prefer using built-in standard exceptions, before adding new exception project.

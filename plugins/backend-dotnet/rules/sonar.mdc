@@ -1,0 +1,49 @@
+---
+description: How to scan changed C# with SonarQube — MCP analyze_file_list or the branch issues API. Do not guess findings.
+globs: "**/*.cs"
+alwaysApply: false
+---
+
+# Sonar
+
+Do not guess findings. Scan the files this task changed, then fix what the scan reports on those files. A full project scan runs in Jenkins. A local file scan does not replace it.
+
+## In the IDE
+
+When the SonarQube MCP tools are available:
+
+1. At the start of the task, turn automatic analysis off (`toggle_automatic_analysis`) if that tool exists.
+2. Look up the project key with `search_my_sonarqube_projects`. Do not invent a key.
+3. At the end, run `analyze_file_list` on the files you created or modified, then turn automatic analysis back on.
+4. Do not call `search_sonar_issues_in_projects` to prove a fix. The server still has the previous analysis until Jenkins runs.
+
+## Token
+
+Use a SonarQube user token. A project token returns `Not authorized`. The user creates it in SonarQube under My Account → Security → Generate Tokens, type User Token.
+
+Read `SONAR_TOKEN` inside the script, first from the process, then from the Windows user environment. A variable set for the account is not copied into the running Cursor process, and reading the User scope does not need a Cursor restart. Do not read the SonarLint secret store or Windows Credential Manager.
+
+```powershell
+$token = $env:SONAR_TOKEN
+if (-not $token) { $token = [Environment]::GetEnvironmentVariable('SONAR_TOKEN', 'User') }
+```
+
+Confirm only that it is set and its length. Never write the token into a file, a log, a command argument, or the chat. Send it only as an `Authorization: Bearer` header built inside the script.
+
+When it is missing, stop the server scan and tell the user to set it for their Windows account. `'User'` is that account, not the machine and not the current process. The user replaces `<user-token>` locally. Do not ask them to paste the token into the chat.
+
+```powershell
+[System.Environment]::SetEnvironmentVariable('SONAR_TOKEN', '<user-token>', 'User')
+```
+
+## From the server
+
+When MCP is not available, read the open issues and new-code coverage for the current branch:
+
+1. Branch: `git branch --show-current`. Project key: `sonarProjectKey` in the Jenkinsfile. Server URL: the SonarLint connection in user settings. The usual server is `https://sonar.apps.ocd.cc.corp`.
+2. Token: the Token section. If it is missing, stop.
+3. Check `GET {serverUrl}/api/system/status` (`status` is `UP`).
+4. Issues: `GET {serverUrl}/api/issues/search` with `projects`, `branch`, `issueStatuses=OPEN,CONFIRMED`, `sinceLeakPeriod=true`. Page with `ps=100` until everything is loaded. Report rule, severity, file, line, and message.
+5. New-code coverage: `GET {serverUrl}/api/measures/component` with `metricKeys=new_coverage,new_line_coverage,new_lines_to_cover,new_uncovered_lines`. A metric omitted from the response is absent. Do not invent a value.
+
+Fix open issues that sit on files changed in this task. Uncovered new lines are closed with tests, not by editing the scan output.
