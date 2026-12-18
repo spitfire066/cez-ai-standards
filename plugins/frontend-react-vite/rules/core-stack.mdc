@@ -1,7 +1,7 @@
 ---
 description: Core stack and non-negotiable constraints for the frontend
 alwaysApply: true
-version: 1.7.0
+version: 1.8.1
 lastReviewed: 2026-12-18
 ---
 
@@ -13,7 +13,7 @@ Hard constraints. Details live in the rule named in brackets.
 
 - TypeScript only (`.ts`/`.tsx`); never add `.js`/`.jsx`.
 - Functional React components with hooks only.
-- UI: `@cez-dje/components-react` first. Check `ds-storybook-mcp` before adding a new UI element. Use raw Kendo or HTML only when DS has no suitable component (fallback in `agent-pipeline.mdc`).
+- UI: `@cez-dje/components-react` first. Check `ds-storybook-mcp` before adding a new UI element. Use raw Kendo or HTML only when DS has no suitable component (fallback in `pipeline-playbook.mdc`).
 - Grids use `CezDataGrid` (`react-architecture.mdc`).
 - Styling: no inline `style` for static UI; use classes as defined in `react-architecture.mdc` → Styling.
 
@@ -21,7 +21,7 @@ Hard constraints. Details live in the rule named in brackets.
 
 - All user-visible text uses i18n keys in the Czech (`cs`) locale. Never hardcode labels or messages.
 - Key style: `feature.subSection.labelName` with `camelCase` segments.
-- Locale files: `src/i18n/locales/<module>.json`, one JSON file per module.
+- Locale files: `src/i18n/locales/cs/<module>.json`, one JSON file per module.
   - Add a key to the file of the module that owns the text. Search the existing files first and reuse a key that already says the same thing.
   - A new module gets a new `<module>.json`, registered the same way as the existing files.
 - Source code comments in Czech.

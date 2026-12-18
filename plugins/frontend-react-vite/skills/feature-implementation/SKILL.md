@@ -1,8 +1,8 @@
 ---
 name: feature-implementation
-description: Implements or refactors a low-risk frontend feature in a single-agent fast path. Use for standalone changes that meet no orchestrated criterion in agent-pipeline.mdc; for non-trivial tasks use agent-orchestrator.
-version: 2.0.0
-lastReviewed: 2026-12-17
+description: Fast-path implementation of a low-risk frontend change that meets no orchestrated criterion in agent-pipeline.mdc.
+version: 2.1.0
+lastReviewed: 2026-12-18
 ---
 
 # Feature Implementation
@@ -16,7 +16,7 @@ lastReviewed: 2026-12-17
 
 1. Check the task against the orchestrated criteria. If one applies, switch to `agent-orchestrator`.
 2. Identify the target module (`src/components/<module>`). With 3–5 production files, write a short file-level plan into `Assumptions`.
-3. Check `ds-storybook-mcp` for a DS component; if unavailable, use the fallback in `agent-pipeline.mdc` and record it.
+3. Check `ds-storybook-mcp` for a DS component; if unavailable, use the fallback in `pipeline-playbook.mdc` and record it.
 4. For a form, load `rhf-zod-form`.
 
 ## Workflow
@@ -36,7 +36,7 @@ lastReviewed: 2026-12-17
 
 ## Output format
 
-1. `Agent runtime` and the mandatory handoff sections (`agent-pipeline.mdc`).
+1. Runtime lines and handoff sections (`pipeline-playbook.mdc`).
 2. `Executed checks`, `Files changed`, `Test updates`.
 
 ## Exit criteria

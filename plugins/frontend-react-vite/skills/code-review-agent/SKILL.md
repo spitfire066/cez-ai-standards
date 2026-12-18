@@ -1,8 +1,8 @@
 ---
 name: code-review-agent
-description: Performs the final code review of frontend changes for bugs, regressions, rule compliance, and evidence sufficiency. Use after implementation and testing, before merge, once the user agreed to a review (review-consent.mdc).
-version: 1.7.0
-lastReviewed: 2026-12-17
+description: Final review for bugs, regressions, rule compliance, and evidence. Use before merge, after review consent.
+version: 1.8.0
+lastReviewed: 2026-12-18
 ---
 
 # Code Review Agent
@@ -43,7 +43,7 @@ Any blocking finding means `changes requested`.
 
 ## Output format
 
-1. `Agent runtime` and the mandatory handoff sections (`agent-pipeline.mdc`).
+1. Runtime lines and handoff sections (`pipeline-playbook.mdc`).
 2. Review details:
    - `Executed checks`
    - `Evidence sufficiency` (adequate or missing, with reason)

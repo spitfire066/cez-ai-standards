@@ -1,15 +1,15 @@
 ---
 name: test-agent
-description: Validates frontend changes with focused Vitest tests, lint, and type checks, and owns new tests for changed behavior. Use after any implementation that changes runtime behavior, in both the fast path and the orchestrated flow.
-version: 1.9.0
-lastReviewed: 2026-12-17
+description: Writes focused Vitest tests for changed behavior and runs test, lint, and type checks. Use after every behavior-changing implementation.
+version: 1.10.0
+lastReviewed: 2026-12-18
 ---
 
 # Test Agent
 
 ## Purpose
 
-Confirm that the change is correct and covered, and produce reproducible evidence. Owns new focused tests for changed behavior (`agent-pipeline.mdc` → Test ownership).
+Confirm that the change is correct and covered, and produce reproducible evidence. Owns new focused tests for changed behavior (`agent-pipeline.mdc` → Test gate and ownership).
 
 ## Validation sequence
 
@@ -25,11 +25,11 @@ Confirm that the change is correct and covered, and produce reproducible evidenc
 - Assert behavior (validation, loading, error, conditional rendering), not implementation details.
 - Mock Orval hooks; expect no `headers` argument, or `undefined` when query options are passed (`api-http-tracing.mdc`).
 - No tests for generated files.
-- Never run `npm run lint` (`agent-pipeline.mdc` → Repository safety).
+- Never run `npm run lint` (`agent-pipeline.mdc` → Validation evidence).
 
 ## Output format
 
-1. `Agent runtime` and the mandatory handoff sections (`agent-pipeline.mdc`).
+1. Runtime lines and handoff sections (`pipeline-playbook.mdc`).
 2. Test details:
    - `Executed checks`
    - `Pass/Fail status` (one line per check)
